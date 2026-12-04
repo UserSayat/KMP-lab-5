@@ -1,5 +1,7 @@
 package ru.university.lab5navigation
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,13 +14,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun TaskDetailScreen(taskId: String, onBack: () -> Unit) {
-    val task = TaskRepository.getTask(taskId)
+fun TaskDetailScreen(task: Task?, onBack: (Boolean?) -> Unit) {
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Детали") }) }
@@ -30,25 +35,33 @@ fun TaskDetailScreen(taskId: String, onBack: () -> Unit) {
                    .fillMaxSize(),
                contentAlignment = Alignment.Center
             ) {
-                Text("Задача не найдена")
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Задача не найдена")
+                    OutlinedButton(onClick = { onBack(null) }) {
+                        Text("Назад")
+                    }
+                }
             }
         } else {
+            var isCompleted by rememberSaveable(task.id) { mutableStateOf(task.isCompleted) }
+
             Column(
                 modifier = Modifier
                     .padding(padding)
-                    .padding(16.dp)
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(task.title, style = MaterialTheme.typography.headlineMedium)
-                Text("Статус: ${ if (task.isCompleted) "Выполнено" else "В процессе" }")
-                Button(onClick = { TaskRepository.toggleCompleted(taskId) }) {
+                Text("Статус: ${ if (isCompleted) "Выполнено" else "В процессе" }")
+                Button(onClick = { isCompleted = !isCompleted }) {
                     Text(
-                        if (task.isCompleted) "Отметить как невыполненную"
+                        if (isCompleted) "Отметить как невыполненную"
                         else "Отметить как выполненную"
                     )
                 }
-                OutlinedButton(onClick = onBack) {
+                OutlinedButton(onClick = { onBack(isCompleted) }) {
                     Text("Назад")
                 }
             }
